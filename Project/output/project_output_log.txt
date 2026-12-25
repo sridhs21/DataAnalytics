@@ -1,0 +1,383 @@
+Loading NSCG 2023 data... (This may take a moment)
+
+=== DATASET OVERVIEW (NSCG 2023 International Subset) ===
+Number of records: 22417 
+Number of variables: 558 
+'data.frame':	22417 obs. of  5 variables:
+ $ Salary             : int  110000 100000 229000 60000 165000 66000 69000 105000 25000 250000 ...
+ $ Employment_Status  : Factor w/ 2 levels "Employed","Unemployed": 1 1 1 1 1 1 1 1 1 1 ...
+ $ Visa_Type          : Factor w/ 3 levels "Naturalized",..: 2 1 1 1 2 1 2 1 1 2 ...
+ $ Alignment_Score    : num  100 0 100 100 100 0 0 0 0 100 ...
+ $ Years_of_Experience: num  7 12 20 11 12 34 16 25 29 14 ...
+     Salary        Employment_Status              Visa_Type     Alignment_Score
+ Min.   :     0   Employed  :21864   Naturalized       :14147   Min.   :  0.0  
+ 1st Qu.: 70000   Unemployed:  553   Permanent Resident: 4824   1st Qu.:  0.0  
+ Median :110000                      Temporary Visa    : 3446   Median :  0.0  
+ Mean   :126755                                                 Mean   : 49.3  
+ 3rd Qu.:160000                                                 3rd Qu.:100.0  
+ Max.   :976934                                                 Max.   :100.0  
+ NA's   :553                                                                   
+ Years_of_Experience
+ Min.   : 0.00      
+ 1st Qu.: 7.00      
+ Median :14.00      
+ Mean   :16.82      
+ 3rd Qu.:25.00      
+ Max.   :56.00      
+                    
+
+=== MISSING VALUES ===
+             Salary   Employment_Status           Visa_Type     Alignment_Score 
+                553                   0                   0                   0 
+Years_of_Experience 
+                  0 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+
+=== EXPLORATORY ANALYSIS ===
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+
+=== T-TEST: Salary by Job Match ===
+
+	Welch Two Sample t-test
+
+data:  Salary by Job_Match
+t = -1.3562, df = 21841, p-value = 0.1751
+alternative hypothesis: true difference in means between group High and group Low is not equal to 0
+95 percent confidence interval:
+ -4539.7860   826.6896
+sample estimates:
+mean in group High  mean in group Low 
+          125836.4           127692.9 
+
+
+=== CHI-SQUARE: Employment by Job Match ===
+
+	Pearson's Chi-squared test with Yates' continuity correction
+
+data:  table(data$Job_Match, data$Employment_Status)
+X-squared = 549.25, df = 1, p-value < 2.2e-16
+
+
+=== ANOVA: Salary by Visa Type ===
+               Df    Sum Sq   Mean Sq F value Pr(>F)    
+Visa_Type       2 8.217e+11 4.108e+11   40.26 <2e-16 ***
+Residuals   21861 2.231e+14 1.020e+10                   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+null device 
+          1 
+
+=== OUTLIER ANALYSIS ===
+Q1: 70000 
+Q3: 160000 
+IQR: 90000 
+Lower threshold: -65000 
+Upper threshold: 295000 
+Number of outliers: 796 
+
+=== VARIANCE ANALYSIS: Evidence of Paradox ===
+# A tibble: 2 × 6
+  Job_Match Mean_Salary SD_Salary     Variance    CV     N
+  <fct>           <dbl>     <dbl>        <dbl> <dbl> <int>
+1 High          125836.   100733. 10147187415. 0.801 11051
+2 Low           127693.   101662. 10335116035. 0.796 10813
+
+=== LEVENE'S TEST: Variance Equality ===
+Skipped (car package not available)
+
+
+=== MODEL DEVELOPMENT ===
+
+Training set (classification): 15693 records
+Test set (classification): 6724 records
+Training set (regression): 15307 records
+Test set (regression): 6557 records
+
+
+=== MODEL 1: LOGISTIC REGRESSION ===
+
+Model Summary:
+
+Call:
+glm(formula = Employment_Status ~ Job_Match + Visa_Type + Field_of_Study + 
+    Years_of_Experience, family = binomial, data = train_class)
+
+Coefficients:
+                              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)                 -21.432886 327.365760  -0.065  0.94780    
+Job_MatchLow                 18.832978 327.365730   0.058  0.95412    
+Visa_TypePermanent Resident   0.150515   0.131425   1.145  0.25210    
+Visa_TypeTemporary Visa       0.220631   0.157485   1.401  0.16123    
+Field_of_Study2              -0.678108   0.211503  -3.206  0.00135 ** 
+Field_of_Study3              -0.784281   0.258994  -3.028  0.00246 ** 
+Field_of_Study4              -0.473298   0.187921  -2.519  0.01178 *  
+Field_of_Study5              -0.913022   0.171979  -5.309  1.1e-07 ***
+Field_of_Study6              -0.142009   0.187316  -0.758  0.44837    
+Field_of_Study7               0.319741   0.167930   1.904  0.05691 .  
+Years_of_Experience          -0.002941   0.005017  -0.586  0.55781    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 3637.5  on 15692  degrees of freedom
+Residual deviance: 3019.9  on 15682  degrees of freedom
+AIC: 3041.9
+
+Number of Fisher Scoring iterations: 20
+
+
+Odds Ratios:
+                (Intercept)                Job_MatchLow 
+               4.918307e-10                1.510283e+08 
+Visa_TypePermanent Resident     Visa_TypeTemporary Visa 
+               1.162432e+00                1.246863e+00 
+            Field_of_Study2             Field_of_Study3 
+               5.075763e-01                4.564476e-01 
+            Field_of_Study4             Field_of_Study5 
+               6.229442e-01                4.013098e-01 
+            Field_of_Study6             Field_of_Study7 
+               8.676130e-01                1.376770e+00 
+        Years_of_Experience 
+               9.970636e-01 
+
+Confusion Matrix:
+Confusion Matrix and Statistics
+
+            Reference
+Prediction   Employed Unemployed
+  Employed       6559        165
+  Unemployed        0          0
+                                         
+               Accuracy : 0.9755         
+                 95% CI : (0.9715, 0.979)
+    No Information Rate : 0.9755         
+    P-Value [Acc > NIR] : 0.5207         
+                                         
+                  Kappa : 0              
+                                         
+ Mcnemar's Test P-Value : <2e-16         
+                                         
+            Sensitivity : 1.0000         
+            Specificity : 0.0000         
+         Pos Pred Value : 0.9755         
+         Neg Pred Value :    NaN         
+             Prevalence : 0.9755         
+         Detection Rate : 0.9755         
+   Detection Prevalence : 1.0000         
+      Balanced Accuracy : 0.5000         
+                                         
+       'Positive' Class : Employed       
+                                         
+null device 
+          1 
+
+AUC: 0.7988196 
+
+
+=== MODEL 2: RANDOM FOREST CLASSIFIER ===
+
+Model Summary:
+
+Call:
+ randomForest(formula = Employment_Status ~ Job_Match + Visa_Type +      Field_of_Study + Years_of_Experience, data = train_class,      ntree = 500, importance = TRUE) 
+               Type of random forest: classification
+                     Number of trees: 500
+No. of variables tried at each split: 2
+
+        OOB estimate of  error rate: 2.47%
+Confusion matrix:
+           Employed Unemployed class.error
+Employed      15305          0           0
+Unemployed      388          0           1
+
+Variable Importance:
+                     Employed Unemployed MeanDecreaseAccuracy MeanDecreaseGini
+Job_Match            8.885147  11.116640             10.30264        21.101484
+Visa_Type           18.347366  -7.743342             17.67855         8.295181
+Field_of_Study      14.445941  -5.345728             13.31858        17.086330
+Years_of_Experience 16.489380  -7.935608             15.33841        34.719203
+null device 
+          1 
+
+Confusion Matrix:
+Confusion Matrix and Statistics
+
+            Reference
+Prediction   Employed Unemployed
+  Employed       6559        165
+  Unemployed        0          0
+                                         
+               Accuracy : 0.9755         
+                 95% CI : (0.9715, 0.979)
+    No Information Rate : 0.9755         
+    P-Value [Acc > NIR] : 0.5207         
+                                         
+                  Kappa : 0              
+                                         
+ Mcnemar's Test P-Value : <2e-16         
+                                         
+            Sensitivity : 1.0000         
+            Specificity : 0.0000         
+         Pos Pred Value : 0.9755         
+         Neg Pred Value :    NaN         
+             Prevalence : 0.9755         
+         Detection Rate : 0.9755         
+   Detection Prevalence : 1.0000         
+      Balanced Accuracy : 0.5000         
+                                         
+       'Positive' Class : Employed       
+                                         
+
+AUC: 0.5450739 
+
+
+=== MODEL 3: MULTIPLE LINEAR REGRESSION ===
+
+Model Summary:
+
+Call:
+lm(formula = Salary ~ Job_Match + Visa_Type + Field_of_Study + 
+    Years_of_Experience, data = train_reg)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-169436  -51813  -16344   31602  881879 
+
+Coefficients:
+                            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)                 137460.8     2692.1  51.060  < 2e-16 ***
+Job_MatchLow                   322.5     1707.0   0.189   0.8501    
+Visa_TypePermanent Resident   4870.7     2075.1   2.347   0.0189 *  
+Visa_TypeTemporary Visa     -13705.9     2502.1  -5.478 4.38e-08 ***
+Field_of_Study2             -38340.2     3194.5 -12.002  < 2e-16 ***
+Field_of_Study3             -25694.1     3841.9  -6.688 2.34e-11 ***
+Field_of_Study4             -43551.7     3456.5 -12.600  < 2e-16 ***
+Field_of_Study5             -11668.4     2625.7  -4.444 8.89e-06 ***
+Field_of_Study6             -31164.4     3035.6 -10.266  < 2e-16 ***
+Field_of_Study7             -36271.6     2783.0 -13.033  < 2e-16 ***
+Years_of_Experience            841.3       77.0  10.927  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 99850 on 15296 degrees of freedom
+Multiple R-squared:  0.03377,	Adjusted R-squared:  0.03314 
+F-statistic: 53.47 on 10 and 15296 DF,  p-value: < 2.2e-16
+
+
+VIF (Variance Inflation Factors):
+Skipped (car package not available)
+
+Model Performance:
+MAE: 60091.3 
+RMSE: 98439.74 
+R-squared: 0.03813156 
+null device 
+          1 
+null device 
+          1 
+
+
+=== MODEL 4: RANDOM FOREST REGRESSOR ===
+
+Model Summary:
+
+Call:
+ randomForest(formula = Salary ~ Job_Match + Visa_Type + Field_of_Study +      Years_of_Experience, data = train_reg, ntree = 500, importance = TRUE) 
+               Type of random forest: regression
+                     Number of trees: 500
+No. of variables tried at each split: 1
+
+          Mean of squared residuals: 9812930180
+                    % Var explained: 4.83
+
+Variable Importance:
+                     %IncMSE IncNodePurity
+Job_Match           20.89114  1.615996e+11
+Visa_Type           25.15654  6.837123e+11
+Field_of_Study      48.37978  2.847355e+12
+Years_of_Experience 43.00356  3.405956e+12
+null device 
+          1 
+
+Model Performance:
+MAE: 59527.56 
+RMSE: 97670.31 
+R-squared: 0.06154432 
+null device 
+          1 
+
+
+=== MODEL COMPARISON ===
+
+--- Classification Models (Unemployment Prediction) ---
+                Model Accuracy Precision Recall        F1       AUC
+1 Logistic Regression 0.975461  0.975461      1 0.9875781 0.7988196
+2       Random Forest 0.975461  0.975461      1 0.9875781 0.5450739
+
+--- Regression Models (Salary Prediction) ---
+              Model      MAE     RMSE  R_squared
+1 Linear Regression 60091.30 98439.74 0.03813156
+2     Random Forest 59527.56 97670.31 0.06154432
+
+
+=== TESTING THE PARADOX HYPOTHESIS ===
+
+Interaction Model Summary:
+
+Call:
+lm(formula = Salary ~ Job_Match * Visa_Type, data = train_reg)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-136422  -56472  -16422   34195  865704 
+
+Coefficients:
+                                         Estimate Std. Error t value Pr(>|t|)
+(Intercept)                                129683       1462  88.696  < 2e-16
+Job_MatchLow                                -1210       2056  -0.589  0.55611
+Visa_TypePermanent Resident                 -3877       2885  -1.344  0.17898
+Visa_TypeTemporary Visa                    -18453       3187  -5.789 7.21e-09
+Job_MatchLow:Visa_TypePermanent Resident    11828       4108   2.880  0.00399
+Job_MatchLow:Visa_TypeTemporary Visa         2560       4680   0.547  0.58430
+                                            
+(Intercept)                              ***
+Job_MatchLow                                
+Visa_TypePermanent Resident                 
+Visa_TypeTemporary Visa                  ***
+Job_MatchLow:Visa_TypePermanent Resident ** 
+Job_MatchLow:Visa_TypeTemporary Visa        
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 101300 on 15301 degrees of freedom
+Multiple R-squared:  0.004612,	Adjusted R-squared:  0.004287 
+F-statistic: 14.18 on 5 and 15301 DF,  p-value: 7.193e-14
+
+
+Stratified Analysis by Alignment:
+# A tibble: 2 × 6
+# Groups:   Job_Match [2]
+  Job_Match Alignment_Category Mean_Salary SD_Salary Unemployment_Rate     N
+  <fct>     <fct>                    <dbl>     <dbl>             <dbl> <int>
+1 High      High                   125836.   100733.                 0 11051
+2 Low       <NA>                   127693.   101662.                 0 10813
+null device 
+          1 
+
+
+=== ANALYSIS COMPLETE ===
+All figures saved as PNG files.
+Model comparison tables saved as CSV files.
